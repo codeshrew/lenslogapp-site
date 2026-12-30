@@ -48,8 +48,8 @@ footer.site a{color:var(--ink);text-decoration:none;display:inline-flex;align-it
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:600;font-size:18px;text-decoration:none}
 .btn:hover{background:color-mix(in srgb,var(--ink) 86%,var(--iris))}
 .note{font-size:15px;color:var(--mut)}
-/* One switch for the beta: <html data-beta="open|closed"> on each page. */
-[data-beta=closed] .when-open,[data-beta=open] .when-closed{display:none}
+/* Until 1.0 is out, this line stands where the App Store badge goes. */
+.soon{font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.25}
 
 /* phone */
 .phone{width:min(100%,var(--w,330px));margin-inline:auto;border-radius:13.5% / 6.300%;padding:9px;background:#14181B;box-shadow:0 0 0 1.500px #454d52,0 26px 60px #0a141c4d}

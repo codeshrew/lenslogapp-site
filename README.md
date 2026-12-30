@@ -16,11 +16,6 @@ lenslog.codeshrew.com, forwards here from the `lenslog-site` repo.
   Pages link them with `?v=2`. Raise the number on every page when you change them, so
   returning visitors don't get the new page with the old styles.
 
-## Beta button
-
-Each page starts with `<html data-beta="closed">`. Change it to `open` on every page
-when the public TestFlight link takes new testers again.
-
 ## Screens
 
 `img/app/*.webp` are real captures of the app, light appearance, made-up sample data
