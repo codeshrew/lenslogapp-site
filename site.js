@@ -1,0 +1,71 @@
+/* LensLog site: the example looks, the pair slider, the prescription table and the
+   email address. The page reads fine without it. */
+{
+const $=i=>document.getElementById(i);
+document.documentElement.classList.add('js');
+
+// Put the address together here so it isn't in the HTML for scrapers.
+const addr=['lenslog','codeshrew.com'].join('@');
+for(const a of document.querySelectorAll('a[data-mail]')){a.href='mailto:'+addr;a.textContent=addr}
+
+if($('eye')){
+// Example looks: eye, file, iris, text and fill colors for light and dark, eyelid, skin tone.
+// In the app the eye, skin and glasses colors are set one by one, to any color.
+const IRIS=[['Blue','blue','#3A6B8A','#3A6B8A','#698FA6','#5D869F','#DBAD85','medium-light'],['Hazel','hazel','#7D6233','#7D6233','#9C8864','#947E58','#D7BD96','medium-light'],['Amber','amber','#9A5E1F','#9A5E1F','#B28555','#AC7B47','#EFE6D8','cream'],['Green','green','#5B7245','#5B7245','#829472','#798B66','#825C43','tan'],['Brown','brown','#6B4226','#6B4226','#A08674','#86644D','#A07E56','medium'],['Dark brown','dark-brown','#4A2C1A','#4A2C1A','#9A897F','#6B5243','#604134','deep']];
+const dark=matchMedia('(prefers-color-scheme: dark)');
+// The app's skin tones (EyeballView.lidPresets).
+const SKIN=[['Cream','#EFE6D8'],['Light','#F7EAD0'],['Medium-light','#D7BD96'],['Medium','#A07E56'],['Tan','#825C43'],['Deep','#604134']];
+let pick=0,skin=IRIS[0][6],day=5;
+
+const now=()=>{const over=day-14,last='Saturday night, January 2.';
+ return over>0?[`${over} day${over>1?'s':''} over`,'They were due out '+last,'var(--bad)']:over==0?['Last day','Take them out Saturday night. Fresh ones Sunday.','var(--warn)']:[`Day ${day} of 14`,'Take them out '+last,'']};
+const draw=()=>{
+ const c=IRIS[pick],d=dark.matches,s=document.documentElement.style,[big,small,tone]=now();
+ s.setProperty('--iris',c[2]);s.setProperty('--acc',c[d?4:3]);s.setProperty('--fill',c[d?5:2]);
+ $('irises').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==pick&&skin==IRIS[i][6]));
+ $('mix-eye').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==pick));
+ $('mix-skin').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',skin==SKIN[i][1]));
+ const h=$('hero-phone').querySelector('img');h.src=h.getAttribute('src').replace(/today-.*(?=\.webp)/,`today-${c[1]}`);
+ $('eye').innerHTML=`<svg viewBox="0 0 300 300" role="img" aria-label="A drawn eye with ${day} in its pupil">${eye(150,150,296,{iris:c[2],lid:skin,num:day,prog:day/14,state:day>14?'over':day==14?'last':'ok'})}</svg>`;
+ const n=$('now');n.firstElementChild.textContent=big;n.firstElementChild.style.color=tone;n.lastElementChild.textContent=small;
+ [...$('days').children].forEach((e,i)=>{const k=i+1;e.className=[k<=day&&'on',k==day&&'today',k==14&&'last',k>14&&'over'].filter(Boolean).join(' ')});
+ $('day').setAttribute('aria-valuetext',big+'. '+small);
+};
+// The app's eye (Packages/LensEye), redrawn as SVG: same proportions, ring, lids and strain.
+let N=0;const uid=()=>'e'+(++N);
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const toH=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{a=hx(a);b=hx(b);return toH(a.map((v,i)=>v+(b[i]-v)*t))};
+const eye=(cx,cy,S,o)=>{ // LensEye/EyeView.swift and EyeShapes.swift, step for step: sizes, colors, blurs, strain and lids
+  const{iris:I,lid:L,num=null,prog=0,state='ok',on=true,lids=true}=o,f=v=>+v.toFixed(3),R=S/2,ir=S*.3,rw=S*.078,ar=S*.261,n=String(num??'').length,pr=ir*Math.min(.4*[1,1,1.25,1.5,1.65][Math.min(n,4)],.66),q=state=='over'?1:state=='last'?.55:Math.max(0,(prog-.6)/.4)*.35,a=uid(),l=(c,v)=>mix(c,'#FFFFFF',v),d=(c,v)=>mix(c,'#000000',v);
+  const ring=state=='over'?'#FF383C':state=='last'?'#FF8D28':I,C=2*Math.PI*ar,X=R*1.3,cu=cy-2.7*R*(1-Math.min(.7,.56+q*.08)),cl=cy+2.7*R*(1-Math.min(.58,.44+q*.04)),k=S*.348;
+  const c=(r,x)=>`<circle cx="${cx}" cy="${cy}" r="${f(r)}" ${x}/>`,bl=(i,v)=>`<filter id="${a}${i}" filterUnits="userSpaceOnUse" x="${cx-S*.6}" y="${cy-S*.6}" width="${S*1.2}" height="${S*1.2}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${f(v)}"/></filter>`,rg=(i,x,y,r,s)=>`<radialGradient id="${a}${i}" gradientUnits="userSpaceOnUse" cx="${f(x)}" cy="${f(y)}" r="${f(r)}">${s}</radialGradient>`,st=(o,v,p='')=>`<stop offset="${o}" stop-color="${v}"${p===''?'':` stop-opacity="${f(p)}"`}/>`;
+  const hx=cx-k*.78,hy=cy-k*.82,arc=x=>`<circle cx="${cx}" cy="${cy}" r="${f(ar)}" fill="none" stroke-width="${f(rw)}" stroke-linecap="round" stroke-dasharray="${f(C*Math.max(.001,Math.min(1,prog)))} ${f(C*1.1)}" transform="rotate(-90 ${cx} ${cy})" ${x}/>`;
+  let g=`<defs><clipPath id="${a}c">${c(R,'')}</clipPath><clipPath id="${a}k">${c(k,'')}</clipPath>`+rg('s',cx-R*.16,cy-R*.2,S*.62,st(.081,'#FFFFFF')+st(.54,'#EDEDED')+st(1,'#F7E8E6'))+rg('i',cx,cy,ir,st(0,l(I,.28))+st(.5,I)+st(1,d(I,.3)))+rg('p',cx,cy,pr,st(0,'#0F0F0F')+st(1,'#000000'))+rg('o',cx-k*.12,cy-k*.16,k*1.15,st(0,'#FFFFFF',.05)+st(1,'#00C0E8',.12))
+   +`<linearGradient id="${a}l" x1="0" x2="0" y1="${cy-R}" y2="${cy+R}" gradientUnits="userSpaceOnUse">${st(0,l(L,.05))+st(.5,d(L,.1))+st(1,l(L,.05))}</linearGradient><linearGradient id="${a}h" gradientUnits="userSpaceOnUse" x1="${f(hx)}" y1="${f(hy)}" x2="${f(hx+k*1.05)}" y2="${f(hy+k*.62)}">${st(0,'#FFFFFF',.6)+st(1,'#FFFFFF',0)}</linearGradient>`
+   +bl('b1',S*.02)+bl('b2',S*(state=='over'?.03:.02))+bl('b3',S*.004)+bl('b4',k*.035)+bl('b5',k*.05)+(q>.01?rg('v',cx,cy,R,st(.45,'#D94C47',0)+st(1,'#D94C47',.22*q)):'')+'</defs>';
+  g+=c(R,`fill="url(#${a}s)"`)+c(R-S*.03,`fill="none" stroke="#000" stroke-opacity=".06" stroke-width="${f(S*.03)}" filter="url(#${a}b1)"`);
+  if(q>.01){g+=`<g clip-path="url(#${a}c)">`+c(R,`fill="url(#${a}v)"`);for(let i=0;i<10;i++){const s=i%2?1:-1,b=(s<0?Math.PI:0)+s*(-.5+.11*i),x=Math.cos(b),y=Math.sin(b),x1=cx+x*R*.99,y1=cy+y*R*.99,x2=cx+x*ir*1.12,y2=cy+y*ir*1.12;g+=`<path d="M${f(x1)} ${f(y1)}Q${f((x1+x2)/2+Math.cos(i*1.7)*S*.03)} ${f((y1+y2)/2+Math.sin(i*2.3)*S*.03)} ${f(x2)} ${f(y2)}" fill="none" stroke="#CC2929" stroke-opacity="${f(.55*q)}" stroke-width="${f(Math.max(.6,S*.0045))}"/>`}g+='</g>'}
+  g+=c(ir,`fill="url(#${a}i)"`);
+  for(let i=0;i<48;i++){const b=i/24*Math.PI,x=Math.sin(b),y=-Math.cos(b);g+=`<path d="M${f(cx+x*ir*.14)} ${f(cy+y*ir*.14)}L${f(cx+x*ir*.92)} ${f(cy+y*ir*.92)}" stroke="#000" stroke-opacity="${i%2?.04:.1}" stroke-width="${f(S*.0072)}"/>`}
+  g+=c(ar,`fill="none" stroke="#000" stroke-opacity=".3" stroke-width="${f(rw)}"`)+arc(`stroke="${l(ring,.1)}" stroke-opacity=".7" filter="url(#${a}b2)"`)+arc(`stroke="${l(ring,.28)}"`)
+   +c(ir,`fill="none" stroke="#000" stroke-opacity=".35" stroke-width="${f(S*.012)}"`)+c(pr,`fill="url(#${a}p)"`);
+  if(num!=null)g+=`<text x="${cx}" y="${f(cy+pr*.437)}" font-family="ui-rounded,LensLogNumbers,system-ui" font-weight="700" font-size="${f(pr*1.24)}" fill="#fff" fill-opacity=".92" text-anchor="middle">${num}</text>`;
+  g+=`<circle cx="${f(cx-S*.096)}" cy="${f(cy-S*.108)}" r="${f(S*.036)}" fill="#fff" fill-opacity="${f(.85*(1-q*.7))}" filter="url(#${a}b3)"/>`;
+  if(on)g+=`<g clip-path="url(#${a}k)">`+c(k,`fill="url(#${a}o)"`)+c(k*.96,`fill="none" stroke="#00C0E8" stroke-opacity=".3" stroke-width="${f(k*.06)}" filter="url(#${a}b4)"`)+c(k,`fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${f(k*.025)}"`)+`<ellipse cx="${f(hx+k*.525)}" cy="${f(hy+k*.31)}" rx="${f(k*.525)}" ry="${f(k*.31)}" fill="url(#${a}h)" filter="url(#${a}b5)"/></g>`;
+  if(lids)g+=`<g clip-path="url(#${a}c)" fill="url(#${a}l)"><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cu)} ${f(cx+X)} ${cy}V${f(cy-S)}H${f(cx-X)}Z"/><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cl)} ${f(cx+X)} ${cy}V${f(cy+S)}H${f(cx-X)}Z"/></g>`;
+  return g};
+$('irises').innerHTML=IRIS.map((c,i)=>`<button type="button" aria-pressed="${!i}" aria-label="${c[0]} eye, ${c[7]} skin" data-i="${i}"><i style="--c:${c[2]};--l:${c[6]}"></i></button>`).join('');
+$('irises').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;skin=IRIS[pick][6];draw()}});
+const row=(id,list,set)=>{const g=$(id);g.insertAdjacentHTML('beforeend',list.map((c,i)=>`<button type="button" aria-pressed="false" aria-label="${c[0]}" data-i="${i}"><i style="--c:${c[c.length>2?2:1]}"></i></button>`).join(''));g.addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);draw()}})};
+row('mix-eye',IRIS,i=>pick=i);row('mix-skin',SKIN,i=>skin=SKIN[i][1]);
+$('day').addEventListener('input',e=>{day=+e.target.value;draw()});
+dark.addEventListener('change',draw);
+day=+$('day').value;draw();
+
+const TERM={SPH:['Sphere','Your main power. A minus number means you’re nearsighted: near is clear, far is blurry.'],CYL:['Cylinder','Corrects astigmatism. A dash means this prescription doesn’t need any.'],BC:['Base curve','How curved the back of the lens is, in millimeters. It has to match your eye for a comfortable fit.'],DIA:['Diameter','How wide the lens is, edge to edge, in millimeters. Your eye doctor fits it along with the curve.']};
+document.querySelector('.rx table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ for(const x of document.querySelectorAll('.rx button'))x.setAttribute('aria-pressed',x==b);
+ const t=TERM[b.dataset.term],v=b.textContent;$('means').firstElementChild.textContent=t[0]+', '+(v=='–'?'none':v);$('means').lastElementChild.textContent=t[1]});
+}
+}
