@@ -27,6 +27,7 @@ const draw=()=>{
  $('mix-skin').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',skin==SKIN[i][1]));
  const h=$('hero-phone').querySelector('img');h.src=h.getAttribute('src').replace(/today-.*(?=\.webp)/,`today-${c[1]}`);
  $('eye').innerHTML=`<svg viewBox="0 0 300 300" role="img" aria-label="A drawn eye with ${day} in its pupil">${eye(150,150,296,{iris:c[2],lid:skin,num:day,prog:day/14,state:day>14?'over':day==14?'last':'ok'})}</svg>`;
+ end();
  const n=$('now');n.firstElementChild.textContent=big;n.firstElementChild.style.color=tone;n.lastElementChild.textContent=small;
  [...$('days').children].forEach((e,i)=>{const k=i+1;e.className=[k<=day&&'on',k==day&&'today',k==14&&'last',k>14&&'over'].filter(Boolean).join(' ')});
  $('day').setAttribute('aria-valuetext',big+'. '+small);
@@ -46,15 +47,31 @@ const eye=(cx,cy,S,o)=>{ // LensEye/EyeView.swift and EyeShapes.swift, step for 
    +bl('b1',S*.02)+bl('b2',S*(state=='over'?.03:.02))+bl('b3',S*.004)+bl('b4',k*.035)+bl('b5',k*.05)+(q>.01?rg('v',cx,cy,R,st(.45,'#D94C47',0)+st(1,'#D94C47',.22*q)):'')+'</defs>';
   g+=c(R,`fill="url(#${a}s)"`)+c(R-S*.03,`fill="none" stroke="#000" stroke-opacity=".06" stroke-width="${f(S*.03)}" filter="url(#${a}b1)"`);
   if(q>.01){g+=`<g clip-path="url(#${a}c)">`+c(R,`fill="url(#${a}v)"`);for(let i=0;i<10;i++){const s=i%2?1:-1,b=(s<0?Math.PI:0)+s*(-.5+.11*i),x=Math.cos(b),y=Math.sin(b),x1=cx+x*R*.99,y1=cy+y*R*.99,x2=cx+x*ir*1.12,y2=cy+y*ir*1.12;g+=`<path d="M${f(x1)} ${f(y1)}Q${f((x1+x2)/2+Math.cos(i*1.7)*S*.03)} ${f((y1+y2)/2+Math.sin(i*2.3)*S*.03)} ${f(x2)} ${f(y2)}" fill="none" stroke="#CC2929" stroke-opacity="${f(.55*q)}" stroke-width="${f(Math.max(.6,S*.0045))}"/>`}g+='</g>'}
-  g+=c(ir,`fill="url(#${a}i)"`);
+  g+='<g class="look">'+c(ir,`fill="url(#${a}i)"`);
   for(let i=0;i<48;i++){const b=i/24*Math.PI,x=Math.sin(b),y=-Math.cos(b);g+=`<path d="M${f(cx+x*ir*.14)} ${f(cy+y*ir*.14)}L${f(cx+x*ir*.92)} ${f(cy+y*ir*.92)}" stroke="#000" stroke-opacity="${i%2?.04:.1}" stroke-width="${f(S*.0072)}"/>`}
   g+=c(ar,`fill="none" stroke="#000" stroke-opacity=".3" stroke-width="${f(rw)}"`)+arc(`stroke="${l(ring,.1)}" stroke-opacity=".7" filter="url(#${a}b2)"`)+arc(`stroke="${l(ring,.28)}"`)
    +c(ir,`fill="none" stroke="#000" stroke-opacity=".35" stroke-width="${f(S*.012)}"`)+c(pr,`fill="url(#${a}p)"`);
   if(num!=null)g+=`<text x="${cx}" y="${f(cy+pr*.437)}" font-family="ui-rounded,LensLogNumbers,system-ui" font-weight="700" font-size="${f(pr*1.24)}" fill="#fff" fill-opacity=".92" text-anchor="middle">${num}</text>`;
   g+=`<circle cx="${f(cx-S*.096)}" cy="${f(cy-S*.108)}" r="${f(S*.036)}" fill="#fff" fill-opacity="${f(.85*(1-q*.7))}" filter="url(#${a}b3)"/>`;
   if(on)g+=`<g clip-path="url(#${a}k)">`+c(k,`fill="url(#${a}o)"`)+c(k*.96,`fill="none" stroke="#00C0E8" stroke-opacity=".3" stroke-width="${f(k*.06)}" filter="url(#${a}b4)"`)+c(k,`fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${f(k*.025)}"`)+`<ellipse cx="${f(hx+k*.525)}" cy="${f(hy+k*.31)}" rx="${f(k*.525)}" ry="${f(k*.31)}" fill="url(#${a}h)" filter="url(#${a}b5)"/></g>`;
-  if(lids)g+=`<g clip-path="url(#${a}c)" fill="url(#${a}l)"><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cu)} ${f(cx+X)} ${cy}V${f(cy-S)}H${f(cx-X)}Z"/><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cl)} ${f(cx+X)} ${cy}V${f(cy+S)}H${f(cx-X)}Z"/></g>`;
+  g+='</g>';if(lids)g+=`<g clip-path="url(#${a}c)" fill="url(#${a}l)"><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cu)} ${f(cx+X)} ${cy}V${f(cy-S)}H${f(cx-X)}Z"/><path d="M${f(cx-X)} ${cy}Q${cx} ${f(cl)} ${f(cx+X)} ${cy}V${f(cy+S)}H${f(cx-X)}Z"/></g>`;
   return g};
+// The eye over the counter at the end. It shows the same day; a press blinks it on to the next one, and day 15 is a fresh pair's day 1.
+const hang=$('hang'),calm=matchMedia('(prefers-reduced-motion: reduce)');let busy=0;
+hang.innerHTML='<button type="button"></button>';const btn=hang.firstChild;
+const end=()=>{btn.setAttribute('aria-label',`Eye with ${day} in its pupil. Press for the next day.`);btn.innerHTML=`<svg viewBox="0 0 300 300" aria-hidden="true">${eye(150,150,296,{iris:IRIS[pick][2],lid:skin,num:day,prog:day/14,state:day>14?'over':day==14?'last':'ok'})}</svg>`};
+// t goes from 0, open, to 1, shut: both lids meet on one curve below the middle.
+const lid=t=>{const g=btn.querySelector('svg>g:last-of-type'),p=g.children;g.setAttribute('stroke','#5A3A22');g.setAttribute('stroke-opacity',.55*t);g.setAttribute('stroke-width',3);[...p].forEach((e,i)=>{const[,q]=e.o||(e.o=[0,+e.getAttribute('d').match(/Q\S+ (\S+)/)[1]]);e.setAttribute('d',e.getAttribute('d').replace(/(Q\S+ )\S+/,'$1'+(q+(255-q)*t).toFixed(1)))})};
+const blink=(mid,times=1)=>{if(busy)return mid&&mid();if(calm.matches)return mid&&mid();busy=1;const T=performance.now();let done=0;const f=n=>{const v=(n-T)/300,t=v<.4?v/.4:v<.5?1:Math.max(0,1-(v-.5)/.5);if(v>=.4&&!done){done=1;mid&&mid()}lid(Math.max(0,Math.min(1,t)));if(v<1)requestAnimationFrame(f);else{busy=0;if(times>1)setTimeout(()=>blink(0,times-1),120)}};requestAnimationFrame(f)};
+const look=(x,y)=>{const g=btn.querySelector('.look');if(g)g.style.transform=`translate(${(x*15).toFixed(1)}px,${(y*13).toFixed(1)}px)`};
+btn.addEventListener('click',()=>{blink(()=>{day=day>=14?1:day+1;$('day').value=day;draw()});hang.classList.remove('sway');void hang.offsetWidth;hang.classList.add('sway')});
+hang.addEventListener('animationend',()=>hang.classList.remove('sway'));
+{const foot=document.querySelector('footer.site .links');let seen=0,left=0,timer;
+ const at=(X,Y)=>{const r=btn.getBoundingClientRect(),x=X-r.x-r.width/2,y=Y-r.y-r.height/2,l=Math.hypot(x,y)||1,k=Math.min(1,l/260);look(x/l*k,y/l*k)},spot=a=>{const r=a.getBoundingClientRect();at(r.x+r.width/2,r.y)},move=e=>at(e.clientX,e.clientY);
+ // By itself it only blinks, a few times.
+ const idle=ms=>{clearTimeout(timer);timer=setTimeout(()=>{if(seen&&left-->0){blink(0,left%2?2:1);idle(4600)}},ms)};
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(calm.matches)return;left=5;if(seen){addEventListener('pointermove',move,{passive:true});idle(800)}else{removeEventListener('pointermove',move);clearTimeout(timer)}},{threshold:.5}).observe(hang);
+ for(const a of foot.children)a.addEventListener('focus',()=>{if(!calm.matches)spot(a)})}
 $('irises').innerHTML=IRIS.map((c,i)=>`<button type="button" aria-pressed="${!i}" aria-label="${c[0]} eye, ${c[7]} skin" data-i="${i}"><i style="--c:${c[2]};--l:${c[6]}"></i></button>`).join('');
 $('irises').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;skin=IRIS[pick][6];draw()}});
 const row=(id,list,set)=>{const g=$(id);g.insertAdjacentHTML('beforeend',list.map((c,i)=>`<button type="button" aria-pressed="false" aria-label="${c[0]}" data-i="${i}"><i style="--c:${c[c.length>2?2:1]}"></i></button>`).join(''));g.addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);draw()}})};
