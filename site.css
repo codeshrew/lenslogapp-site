@@ -162,7 +162,7 @@ html:not(.js) .needs-js{display:none}
 .priv{background:#16232B;color:#F7F5F1}
 @media (prefers-color-scheme:dark){.priv{background:#081117;border-top:1px solid var(--line)}}
 .priv .wrap{padding:clamp(56px,8vw,130px) var(--gut);display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:28px clamp(32px,6vw,96px);align-items:end}
-.priv h2{font-size:clamp(40px,6.400vw,92px);line-height:.98;letter-spacing:-.035em}.priv h2 span{display:block}
+.priv h2{font-size:clamp(40px,6.400vw,92px);line-height:.98;letter-spacing:-.035em}.priv h2 span{display:block}.priv h2>span+span{margin-top:.4em}
 .priv p{color:#C9D3D9;font-size:18px}.priv p+p{margin-top:16px}.priv a{color:#F7F5F1;font-weight:600}
 /* Supporter: the optional looks. Large eyes first. The square icons sit in a panel of their own,
    so nobody takes an eye for an icon. */
