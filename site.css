@@ -55,6 +55,8 @@ footer.site a{display:inline-flex;align-items:center;min-height:44px;text-decora
 .note{font-size:15px;color:var(--mut)}
 /* Until 1.0 is out, this line stands where the App Store badge goes. */
 .soon{font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.25}
+/* the App Store spot, top and bottom: as high as Apple's badge, so nothing moves when it takes the words' place */
+.store{display:grid;place-items:center;min-height:56px}.store+.note{font-size:16px}
 
 /* phone */
 .phone{width:min(100%,var(--w,330px));margin-inline:auto;border-radius:13.5% / 6.300%;padding:9px;background:#14181B;box-shadow:0 0 0 1.500px #454d52,0 26px 60px #0a141c4d}
@@ -84,7 +86,7 @@ footer.site a{display:inline-flex;align-items:center;min-height:44px;text-decora
 .irises [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
 .hero .copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px clamp(32px,6vw,96px);align-items:start;padding:clamp(26px,3vw,40px) var(--gut) clamp(40px,5vw,72px);max-width:max(1320px,calc(var(--p)*3.8 + var(--gut)*2));margin-inline:auto}
 .hero h1{font-size:clamp(44px,5.400vw,76px)}
-.hero .get{grid-row:span 2;display:grid;gap:12px;max-width:300px}
+.hero .get{grid-row:span 2;display:grid;gap:12px;max-width:300px}.hero .store{justify-items:start}
 .hero .lede{font-size:clamp(18px,1.500vw,21px);color:var(--mut);max-width:52ch}
 
 /* one pair's life */
@@ -168,7 +170,7 @@ html:not(.js) .needs-js{display:none}
 .looks .wrap{padding:clamp(56px,7vw,110px) var(--gut);max-width:1320px;margin-inline:auto}
 .looks ul{list-style:none;display:grid}
 .looks .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px clamp(32px,6vw,96px);align-items:end;margin-bottom:clamp(36px,5vw,72px)}
-.looks .txt .note{margin-top:12px}.looks h3+.note{margin-top:6px}
+.looks .deal{font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.3;text-wrap:pretty;margin-bottom:14px}.looks .txt .note{margin-top:12px}.looks h3+.note{margin-top:6px}
 .looks .eyes{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px) clamp(12px,2.500vw,36px);margin-top:22px}
 .looks .eyes li{text-align:center;font-weight:600}.looks .eyes img{width:100%;height:auto}
 .looks .icons{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,66fr);gap:22px clamp(24px,4vw,64px);align-items:center;margin-top:clamp(36px,5vw,68px);padding:clamp(22px,3vw,40px);border-radius:28px;background:var(--soft)}
@@ -187,12 +189,12 @@ html:not(.js) .needs-js{display:none}
 
 /* the end: an eye hangs over the counter, blinks, and looks where the pointer is. --peg is the space between two pegs. */
 .end h2{font-size:clamp(34px,5vw,68px)}.end .note{color:#fff}.end :focus-visible{outline-color:#fff}
-.wall{position:relative;z-index:1;height:calc(var(--peg)*2.120)}
+.wall{position:relative;z-index:1;height:calc(var(--peg)*2.350)}
 .wall::before{content:"";position:absolute;inset:0;--fade:linear-gradient(transparent,#000 calc(var(--peg)*.42));-webkit-mask-image:var(--fade);mask-image:var(--fade);background:url(/img/shelf/wall.webp) 50% 0/calc(var(--peg)*8) auto repeat-x}
 .sun{position:absolute;inset:calc(var(--peg)*.72) 0 0;overflow:hidden;opacity:.5;mix-blend-mode:soft-light}
 .sun::before{content:"";position:absolute;inset:0 0 0 calc(50% - var(--peg)*2.900);width:calc(var(--peg)*5.400);transform:skewX(-14deg);background:linear-gradient(#0000 47%,#1a3a4b99 47% 50%,#0000 50%),linear-gradient(90deg,#FFE9C4 0 31%,#0000 31% 34.500%,#FFE9C4 34.500% 65.500%,#0000 65.500% 69%,#FFE9C4 69%);filter:blur(3px)}
 .thing{position:absolute;max-width:none;height:auto;bottom:calc(var(--peg)*var(--b));left:calc(50% + var(--peg)*var(--x));width:calc(var(--peg)*var(--w))}
-.plant{--w:1.680;--x:-3.050;--b:-.450}.brushes{--w:1.564;--x:1.650;--b:-.400}.bottle{--w:1.140;--x:1.130;--b:-.560}
+.plant{--w:1.680;--x:-3.050;--b:-.450}.brushes{--w:1.564;--x:1.650;--b:-.470}.bottle{--w:1.140;--x:1.130;--b:-.560}
 .hang{position:absolute;left:50%;top:calc(var(--peg)*.700);width:calc(var(--peg)*1.180);margin-left:calc(var(--peg)*-.590);padding-top:calc(var(--peg)*.200);transform-origin:50% 0}
 .hang::before{content:"";position:absolute;left:calc(50% - 1.500px);top:0;width:3px;height:calc(var(--peg)*.200);background:linear-gradient(90deg,#fff,#CFC7B8)}
 .hang::after{content:"";position:absolute;left:50%;top:calc(var(--peg)*.155);width:calc(var(--peg)*.110);height:calc(var(--peg)*.060);margin-left:calc(var(--peg)*-.055);border-radius:3px;background:linear-gradient(#E8C98B,#A97B35);box-shadow:0 1px 2px #06141c80}
@@ -203,7 +205,7 @@ html:not(.js) .needs-js{display:none}
 .counter{height:calc(var(--peg)*.719);background:url(/img/shelf/counter.webp) 50% 0/calc(var(--peg)*8) auto repeat-x}
 @media (prefers-reduced-motion:no-preference){.hang.sway{animation:sway 2.200s ease-out}@keyframes sway{0%{transform:none}14%{transform:rotate(3.400deg)}34%{transform:rotate(-2.300deg)}54%{transform:rotate(1.300deg)}76%{transform:rotate(-.600deg)}}}
 @media (max-width:900px){.plant{--x:-2.600}.brushes{--x:1.150}.bottle{--x:.720}}
-@media (max-width:620px){footer.site p{font-size:14px;line-height:1.5}footer.site .links{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:start}.bottle{display:none}.wall{height:calc(var(--peg)*2.180)}.plant{left:-52px;--b:-.420}.brushes{left:auto;right:-62px;--b:-.420}}
+@media (max-width:620px){footer.site p{font-size:14px;line-height:1.5}footer.site .links{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:start}.bottle{display:none}.plant{left:-52px;--b:-.420}.brushes{left:auto;right:-62px;--b:-.470}}
 
 /* prose pages */
 .prose{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 88px}
@@ -218,7 +220,7 @@ html:not(.js) .needs-js{display:none}
 @media (max-width:860px){
   .pair .wrap,.split .wrap,.rx .wrap,.keep .wrap,.priv .wrap,.three ul{grid-template-columns:minmax(0,1fr)}
   .hero .copy{grid-template-columns:minmax(0,1fr);text-align:center;gap:18px;padding:24px var(--gut) 44px}
-  .hero .get{grid-row:auto;display:block;max-width:none}.hero .get .note{margin-top:12px}.hero .copy p{margin-inline:auto}
+  .hero .get{grid-row:auto;display:block;max-width:none}.hero .store{justify-items:center}.hero .get .note{margin-top:12px}.hero .copy p{margin-inline:auto}
   .shots .far{display:none}
   /* the slider goes right under the eye, so both are in view together; the heading comes after them */
   .pair .wrap{display:flex;flex-direction:column}.pair .life{display:contents}.pair .life>*{order:3}
@@ -246,8 +248,8 @@ html:not(.js) .needs-js{display:none}
 }
 @media (max-width:560px){
   /* phones: one big phone, the next two just showing at the edges */
-  .hero{--s:clamp(280px,calc(100vh - 340px),520px);--p:min(calc((var(--s) - 40px)*.74 + 18px),76vw)}
-  @supports (height:1svh){.hero{--s:clamp(280px,calc(100svh - 340px),520px)}}
+  .hero{--s:clamp(215px,calc(100vh - 376px),520px);--p:min(calc((var(--s) - 40px)*.74 + 18px),76vw)}
+  @supports (height:1svh){.hero{--s:clamp(215px,calc(100svh - 376px),520px)}}
   .looks .icons ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.looks .icons img{max-width:80px}
   .hero h1{font-size:clamp(40px,12vw,52px)}.hero .copy{padding-top:18px;gap:16px}
 }
