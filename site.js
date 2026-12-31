@@ -6,7 +6,13 @@ document.documentElement.classList.add('js');
 
 // Put the address together here so it isn't in the HTML for scrapers.
 const addr=['lenslog','codeshrew.com'].join('@');
-for(const a of document.querySelectorAll('a[data-mail]')){a.href='mailto:'+addr;(a.firstElementChild||a).textContent=addr}
+for(const a of document.querySelectorAll('a[data-mail]')){a.href='mailto:'+addr;if(!a.closest('.chest'))(a.querySelector('b')||a).textContent=addr}
+
+// The drawers under the counter: once the whole chest is in view they tip out one after another. A press opens one at once and follows the link.
+{const box=document.querySelector('.chest .links');if(box){let runs=0,on=[];document.addEventListener('touchstart',()=>{},{passive:true}); // iOS shows :active only with this
+ new IntersectionObserver(([e])=>{if(!e.isIntersecting){on.forEach(clearTimeout);on=[];for(const a of box.children)a.classList.remove('peek');return}
+  if(runs++>2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  [...box.children].forEach((a,i)=>on.push(setTimeout(()=>{a.classList.add('peek');a.dispatchEvent(new Event('peek',{bubbles:true}))},500+i*420),setTimeout(()=>a.classList.remove('peek'),2000+i*420)))},{threshold:1}).observe(box)}}
 
 if($('eye')){
 // Example looks: eye, file, iris, text and fill colors for light and dark, eyelid, skin tone.
@@ -66,14 +72,13 @@ const blink=(mid,times=1)=>{if(busy)return mid&&mid();if(calm.matches)return mid
 const look=(x,y)=>{const g=btn.querySelector('.look');if(g)g.style.transform=`translate(${(x*15).toFixed(1)}px,${(y*13).toFixed(1)}px)`};
 btn.addEventListener('click',()=>{blink(()=>{day=day>=14?1:day+1;$('day').value=day;draw()});hang.classList.remove('sway');void hang.offsetWidth;hang.classList.add('sway')});
 hang.addEventListener('animationend',()=>hang.classList.remove('sway'));
-{const doors=[...document.querySelectorAll('footer.site a')];let seen=0,turn=0,timer;
+{const foot=document.querySelector('footer.site .links');let seen=0,left=0,timer;
  const at=(X,Y)=>{const r=btn.getBoundingClientRect(),x=X-r.x-r.width/2,y=Y-r.y-r.height/2,l=Math.hypot(x,y)||1,k=Math.min(1,l/260);look(x/l*k,y/l*k)},spot=a=>{const r=a.getBoundingClientRect();at(r.x+r.width/2,r.y)},move=e=>at(e.clientX,e.clientY);
- const wait=(f,ms)=>{clearTimeout(timer);timer=setTimeout(()=>seen&&f(),ms)};
- // By itself: it blinks twice, then a drawer opens a crack, something looks out, and the eye looks down at it. Once for each drawer, then it rests.
- const act=()=>{if(turn>=doors.length)return;const a=doors[[2,0,3,1][turn++]];blink(0,2);wait(()=>{a.classList.add('peek');spot(a);wait(()=>{a.classList.remove('peek');blink();wait(()=>{look(0,0);wait(act,3800)},500)},1700)},1100)};
- const shut=()=>doors.forEach(a=>a.classList.remove('peek'));
- new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(calm.matches)return;if(seen){addEventListener('pointermove',move,{passive:true});wait(act,900)}else{removeEventListener('pointermove',move);clearTimeout(timer);shut()}},{threshold:.5}).observe(hang);
- for(const a of doors)a.addEventListener('focus',()=>{if(!calm.matches)spot(a)})}
+ // By itself it only blinks, a few times.
+ const idle=ms=>{clearTimeout(timer);timer=setTimeout(()=>{if(seen&&left-->0){blink(0,left%2?2:1);idle(4600)}},ms)};
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting;if(calm.matches)return;left=5;if(seen){addEventListener('pointermove',move,{passive:true});idle(800)}else{removeEventListener('pointermove',move);clearTimeout(timer)}},{threshold:.5}).observe(hang);
+ foot.addEventListener('peek',e=>{spot(e.target);setTimeout(()=>look(0,0),1300)});
+ for(const a of foot.children)a.addEventListener('focus',()=>{if(!calm.matches)spot(a)})}
 $('irises').innerHTML=IRIS.map((c,i)=>`<button type="button" aria-pressed="${!i}" aria-label="${c[0]} eye, ${c[7]} skin" data-i="${i}"><i style="--c:${c[2]};--l:${c[6]}"></i></button>`).join('');
 $('irises').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.i;skin=IRIS[pick][6];draw()}});
 const row=(id,list,set)=>{const g=$(id);g.insertAdjacentHTML('beforeend',list.map((c,i)=>`<button type="button" aria-pressed="false" aria-label="${c[0]}" data-i="${i}"><i style="--c:${c[c.length>2?2:1]}"></i></button>`).join(''));g.addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);draw()}})};
