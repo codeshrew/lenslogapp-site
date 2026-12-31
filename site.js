@@ -110,3 +110,8 @@ tabs.forEach((t,i)=>{t.onclick=()=>show(t);t.onkeydown=e=>{const j={ArrowRight:i
 show(tabs[0]);
 }
 }
+
+// The small counter at the end of the other pages. When it comes into view the eye peeks up once and blinks twice; nothing moves with Reduce Motion.
+{const p=document.querySelector('.slice .peek');if(p&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const g=p.querySelector('svg>g:last-of-type'),q=[...g.children].map(e=>[e,e.getAttribute('d'),+e.getAttribute('d').match(/Q\S+ (\S+)/)[1]]);g.setAttribute('stroke','#5A3A22');g.setAttribute('stroke-width',4);
+const lid=t=>{g.setAttribute('stroke-opacity',.55*t);q.forEach(([e,d,y])=>e.setAttribute('d',d.replace(/(Q\S+ )\S+/,'$1'+(y+(255-y)*t).toFixed(1))))},blink=()=>{const T=performance.now(),f=n=>{const v=Math.max(0,Math.min(1,(n-T)/300));lid(v<.4?v/.4:v<.5?1:Math.max(0,1-(v-.5)/.5));if(v<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+p.classList.add('wait');new IntersectionObserver((s,o)=>{if(s[0].isIntersecting){o.disconnect();setTimeout(()=>p.classList.add('up'),250);setTimeout(blink,1500);setTimeout(blink,5200)}},{threshold:.6}).observe(p)}}
