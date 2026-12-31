@@ -56,7 +56,7 @@ footer.site a{display:inline-flex;align-items:center;min-height:44px;text-decora
 /* Until 1.0 is out, this line stands where the App Store badge goes. */
 .soon{font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.25}
 /* the App Store spot, top and bottom: as high as Apple's badge, so nothing moves when it takes the words' place */
-.store{display:grid;place-items:center;min-height:56px}.store+.note{font-size:16px}
+.store{display:grid;place-items:center;min-height:56px}.store+.note{font-size:16px}.store+.note small{display:block;font-size:13px;line-height:1.4}
 
 /* phone */
 .phone{width:min(100%,var(--w,330px));margin-inline:auto;border-radius:13.5% / 6.300%;padding:9px;background:#14181B;box-shadow:0 0 0 1.500px #454d52,0 26px 60px #0a141c4d}
@@ -248,11 +248,13 @@ html:not(.js) .needs-js{display:none}
 }
 @media (max-width:560px){
   /* phones: one big phone, the next two just showing at the edges */
-  .hero{--s:clamp(215px,calc(100vh - 376px),520px);--p:min(calc((var(--s) - 40px)*.74 + 18px),76vw)}
-  @supports (height:1svh){.hero{--s:clamp(215px,calc(100svh - 376px),520px)}}
+  .hero{--s:clamp(215px,calc(100vh - 394px),520px);--p:min(calc((var(--s) - 40px)*.74 + 18px),76vw)}
+  @supports (height:1svh){.hero{--s:clamp(215px,calc(100svh - 394px),520px)}}
   .looks .icons ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.looks .icons img{max-width:80px}
   .hero h1{font-size:clamp(40px,12vw,52px)}.hero .copy{padding-top:18px;gap:16px}
 }
+/* short phones, like the iPhone SE: tighter, so the App Store spot and its two lines stay in the first screen */
+@media (max-width:560px) and (max-height:620px){.hero{--s:190px!important}.hero .copy{padding-top:10px;gap:10px}.hero .get .note{margin-top:6px}}
 @media (max-width:400px){nav.site .links{gap:4px 13px;font-size:15px}.wordmark{font-size:19px;gap:7px}.wordmark img{width:28px;height:28px}}
 @media (max-width:374px){footer.site .links a:last-child{grid-column:1/-1}.rxcard .tb{gap:4px}.rxcard .cols{gap:2px}.rxcard [role=tab]{padding-inline:2px}.rxcard [role=tab] b{font-size:15px}.wordmark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wordmark img{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
