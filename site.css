@@ -38,11 +38,23 @@ nav.site .wrap{display:flex;align-items:center;justify-content:space-between;gap
 nav.site .links{display:flex;gap:4px 22px;font-weight:500;font-size:16px}
 nav.site .links a{white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
 nav.site .links a:hover,footer.site a:hover{text-decoration:underline}
-footer.site{border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
-footer.site .wrap{padding:36px var(--gut) 56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 60px}
-footer.site p{max-width:70ch}footer.site p+p{margin-top:10px}
-footer.site .links{display:grid;justify-items:start;align-content:start}
-footer.site a{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+/* the cupboard under the bathroom counter: the links are its drawers. Lit the same in dark mode, like the wall. */
+footer.site{--front:#22485D;--lip:#C08B58;position:relative;background:linear-gradient(#0a1c2766,#0a1c2700 26px),linear-gradient(#264F66,#1C3C4E);color:#D5E2E9;font-size:15px;border-top:clamp(12px,1.200vw,18px) solid var(--lip)}
+footer.site::before{content:"";position:absolute;inset:calc(clamp(12px,1.200vw,18px)*-1) 0 auto;height:clamp(12px,1.200vw,18px);background:linear-gradient(#E3B482 0 2px,#C08B58 3px 60%,#8F6237)}
+footer.site .wrap{padding:clamp(26px,2.600vw,40px) var(--gut) 44px;display:grid;gap:clamp(34px,2.800vw,40px)}
+footer.site p{max-width:none;text-wrap:pretty}
+footer.site .wrap>div:first-child{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);gap:14px clamp(24px,4vw,64px)}
+footer.site .links{order:-1;display:grid;grid-template-columns:repeat(3,minmax(0,3fr)) minmax(0,4fr);gap:clamp(14px,1.200vw,18px) clamp(10px,1.200vw,18px)}
+/* each drawer slides open a little; one of the Supporter eyes looks out */
+footer.site a{position:relative;display:block;border-radius:7px;background:linear-gradient(#060F15,#12242F 60%);box-shadow:0 0 0 2px #12293699,0 3px 5px #06141c80;color:#fff;font-weight:600;font-size:17px;text-align:center;text-decoration:none}
+footer.site a::before{content:"";position:absolute;left:50%;top:3px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:var(--e) 50%/cover;opacity:0;transition:opacity .15s .1s}
+footer.site a:nth-child(1){--e:url(/img/supporter/cat-400.webp)}footer.site a:nth-child(2){--e:url(/img/supporter/owl-400.webp)}footer.site a:nth-child(3){--e:url(/img/supporter/gecko-400.webp)}footer.site a:nth-child(4){--e:url(/img/supporter/octopus-400.webp)}
+footer.site a span{position:relative;display:grid;justify-items:center;align-content:center;gap:12px;min-height:104px;padding:14px 10px;border-radius:7px;background:linear-gradient(#366782,#2A566E);box-shadow:inset 0 1px #ffffff38,inset 0 0 0 1px #ffffff14;transition:transform .32s cubic-bezier(.3,1.300,.5,1),box-shadow .3s}
+footer.site a span::after{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFE0B8,#DB9A5B 46%,#99612D);box-shadow:0 5px 7px #06141c8c}
+footer.site a:is(:hover,:focus-visible,.peek){z-index:1;text-decoration:none!important}
+footer.site a:is(:hover,:focus-visible,.peek) span{transform:translateY(31px) scale(1.012);box-shadow:inset 0 1px #ffffff47,inset 0 0 0 1px #ffffff1f,0 16px 22px #06141cb3}
+footer.site a:is(:hover,:focus-visible,.peek)::before{opacity:1;transition-delay:0s}
+footer.site a:focus-visible{outline-color:#fff;border-radius:7px}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:28px;background:var(--ink);color:var(--bg);font-weight:600;font-size:18px;text-decoration:none}
@@ -170,17 +182,35 @@ html:not(.js) .needs-js{display:none}
 .looks .icons ul{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.500vw,22px)}
 .looks .icons img{width:100%;max-width:100px;height:auto;margin-inline:auto}
 
-.end{text-align:center;padding:clamp(56px,7vw,104px) var(--gut);display:grid;justify-items:center;gap:22px}
-.end .btn{padding-block:10px}
 
 /* The bathroom shelf from the App Store pictures. The words stand on the painted wall above the rail, so
    they're real text and never cover anything; the wall grows with them. It's lit the same in dark mode, on purpose. */
-.room{--paint:#3E7190;--deep:#2C5871;background:linear-gradient(var(--deep),var(--paint) 320px);color:#fff;overflow:hidden}
+.room{--paint:#3E7190;--deep:#2C5871;--peg:clamp(136px,15.400vw,220px);background:linear-gradient(var(--deep),var(--paint) 320px);color:#fff;overflow:hidden}
 .room .say{text-align:center;padding:clamp(48px,6vw,92px) var(--gut) clamp(8px,1vw,16px);display:grid;justify-items:center;gap:18px}
-.room picture,.room img{width:100%}
-.room img{height:auto;max-width:none;--fade:linear-gradient(transparent,#000 11%);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.room picture,.room picture img{width:100%}
+.room picture img{height:auto;max-width:none;--fade:linear-gradient(transparent,#000 11%);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .shelf h2{font-size:clamp(34px,5vw,68px);max-width:17em}
-@media (max-width:600px){.room img{--fade:linear-gradient(transparent,#000 7%)}}
+@media (max-width:600px){.room picture img{--fade:linear-gradient(transparent,#000 7%)}}
+
+/* the end: an eye hangs over the counter, blinks, and looks where the pointer is. --peg is the space between two pegs. */
+.end h2{font-size:clamp(34px,5vw,68px)}.end .note{color:#fff}.end :focus-visible{outline-color:#fff}
+.wall{position:relative;z-index:1;height:calc(var(--peg)*2.120)}
+.wall::before{content:"";position:absolute;inset:0;--fade:linear-gradient(transparent,#000 calc(var(--peg)*.42));-webkit-mask-image:var(--fade);mask-image:var(--fade);background:url(/img/shelf/wall.webp) 50% 0/calc(var(--peg)*8) auto repeat-x}
+.sun{position:absolute;inset:calc(var(--peg)*.72) 0 0;overflow:hidden;opacity:.5;mix-blend-mode:soft-light}
+.sun::before{content:"";position:absolute;inset:0 0 0 calc(50% - var(--peg)*2.900);width:calc(var(--peg)*5.400);transform:skewX(-14deg);background:linear-gradient(#0000 47%,#1a3a4b99 47% 50%,#0000 50%),linear-gradient(90deg,#FFE9C4 0 31%,#0000 31% 34.500%,#FFE9C4 34.500% 65.500%,#0000 65.500% 69%,#FFE9C4 69%);filter:blur(3px)}
+.thing{position:absolute;max-width:none;height:auto;bottom:calc(var(--peg)*var(--b));left:calc(50% + var(--peg)*var(--x));width:calc(var(--peg)*var(--w))}
+.plant{--w:1.680;--x:-3.050;--b:-.450}.brushes{--w:1.564;--x:1.650;--b:-.400}.bottle{--w:1.140;--x:1.130;--b:-.560}
+.hang{position:absolute;left:50%;top:calc(var(--peg)*.700);width:calc(var(--peg)*1.180);margin-left:calc(var(--peg)*-.590);padding-top:calc(var(--peg)*.200);transform-origin:50% 0}
+.hang::before{content:"";position:absolute;left:calc(50% - 1.500px);top:0;width:3px;height:calc(var(--peg)*.200);background:linear-gradient(90deg,#fff,#CFC7B8)}
+.hang::after{content:"";position:absolute;left:50%;top:calc(var(--peg)*.155);width:calc(var(--peg)*.110);height:calc(var(--peg)*.060);margin-left:calc(var(--peg)*-.055);border-radius:3px;background:linear-gradient(#E8C98B,#A97B35);box-shadow:0 1px 2px #06141c80}
+.hang svg{width:100%;height:auto;border-radius:50%;box-shadow:0 0 0 calc(var(--peg)*.018) #EEF7FA,calc(var(--peg)*.080) calc(var(--peg)*.100) calc(var(--peg)*.110) #06141c8c}
+.hang button{display:block;width:100%;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hang button:focus-visible{outline-offset:8px;border-radius:50%}
+.look{transition:transform .22s ease-out}
+.counter{height:calc(var(--peg)*.719);background:url(/img/shelf/counter.webp) 50% 0/calc(var(--peg)*8) auto repeat-x}
+@media (prefers-reduced-motion:no-preference){.hang.sway{animation:sway 2.200s ease-out}@keyframes sway{0%{transform:none}14%{transform:rotate(3.400deg)}34%{transform:rotate(-2.300deg)}54%{transform:rotate(1.300deg)}76%{transform:rotate(-.600deg)}}}
+@media (max-width:900px){.plant{--x:-2.600}.brushes{--x:1.150}.bottle{--x:.720}}
+@media (max-width:620px){.bottle{display:none}.wall{height:calc(var(--peg)*2.180)}.plant{left:-52px;--b:-.420}.brushes{left:auto;right:-62px;--b:-.420}}
 
 /* prose pages */
 .prose{max-width:760px;margin:0 auto;padding:clamp(28px,5vw,64px) 20px 88px}
@@ -193,7 +223,7 @@ html:not(.js) .needs-js{display:none}
 .prose .big{font-size:21px;font-weight:600;overflow-wrap:anywhere}
 
 @media (max-width:860px){
-  .pair .wrap,.split .wrap,.rx .wrap,.keep .wrap,.priv .wrap,.three ul,footer.site .wrap{grid-template-columns:minmax(0,1fr)}
+  .pair .wrap,.split .wrap,.rx .wrap,.keep .wrap,.priv .wrap,.three ul{grid-template-columns:minmax(0,1fr)}
   .hero .copy{grid-template-columns:minmax(0,1fr);text-align:center;gap:18px;padding:24px var(--gut) 44px}
   .hero .get{grid-row:auto;display:block;max-width:none}.hero .get .note{margin-top:12px}.hero .copy p{margin-inline:auto}
   .shots .far{display:none}
@@ -208,7 +238,9 @@ html:not(.js) .needs-js{display:none}
   .phone.cut{--w:310px;--cut:640/820}.three .phone.cut{--cut:640/760}
   .priv .wrap{align-items:start}
   .looks .txt,.looks .icons{grid-template-columns:minmax(0,1fr)}.looks .eyes{grid-template-columns:repeat(2,minmax(0,1fr))}
-  footer.site .links{grid-template-columns:auto auto;justify-content:start;column-gap:32px}
+  footer.site .wrap>div:first-child{grid-template-columns:minmax(0,1fr)}
+  /* a chest: two small drawers over two wide ones */
+  footer.site .links{grid-template-columns:repeat(2,minmax(0,1fr))}footer.site .links a:nth-child(n+3){grid-column:span 2}footer.site a span{min-height:92px;gap:10px}
 }
 @media (min-width:861px){
   /* headings, words and phones line up across the three */
@@ -229,4 +261,4 @@ html:not(.js) .needs-js{display:none}
 }
 @media (max-width:400px){nav.site .links{gap:4px 13px;font-size:15px}.wordmark{font-size:19px;gap:7px}.wordmark img{width:28px;height:28px}}
 @media (max-width:374px){.rxcard .tb{gap:4px}.rxcard .cols{gap:2px}.rxcard [role=tab]{padding-inline:2px}.rxcard [role=tab] b{font-size:15px}.wordmark span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wordmark img{width:34px;height:34px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}footer.site a:is(:hover,:focus-visible) span{transform:none}}
