@@ -1,4 +1,4 @@
-/* LensLog site: the example looks, the pair slider, the prescription table and the
+/* LensLog site: the example looks, the pair slider, the prescription card and the
    email address. The page reads fine without it. */
 {
 const $=i=>document.getElementById(i);
@@ -63,9 +63,33 @@ $('day').addEventListener('input',e=>{day=+e.target.value;draw()});
 dark.addEventListener('change',draw);
 day=+$('day').value;draw();
 
-const TERM={SPH:['Sphere','Your main power. A minus number means you’re nearsighted: near is clear, far is blurry.'],CYL:['Cylinder','Corrects astigmatism. A dash means this prescription doesn’t need any.'],BC:['Base curve','How curved the back of the lens is, in millimeters. It has to match your eye for a comfortable fit.'],DIA:['Diameter','How wide the lens is, edge to edge, in millimeters. Your eye doctor fits it along with the curve.']};
-document.querySelector('.rx table').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- for(const x of document.querySelectorAll('.rx button'))x.setAttribute('aria-pressed',x==b);
- const t=TERM[b.dataset.term],v=b.textContent;$('means').firstElementChild.textContent=t[0]+', '+(v=='–'?'none':v);$('means').lastElementChild.textContent=t[1]});
+// The prescription card, as the app draws it (RxCardTabs.swift, RxCardPicture.swift, RxFocus.swift):
+// every heading opens a picture and two plain sentences. Pictures are 138 by 86, one per eye when the eyes differ.
+const RX={
+ sph:['Sphere','Your main power. A minus number means you’re nearsighted: near is clear, far is blurry.','Dot: where light meets. Pink: the back of your eye. Not to scale.'],
+ cyl:['Cylinder','Corrects astigmatism. A dash means this prescription doesn’t need any.','Drawn round: nothing to correct.'],
+ bc:['Base curve','How curved the back of the lens is, in millimeters. It has to match your eye for a comfortable fit.','The lens from the side, drawn to scale.'],
+ dia:['Diameter','How wide the lens is, edge to edge, in millimeters. Your eye doctor fits it along with the curve.','The lens from the front, over your eye.']};
+const n2=v=>+v.toFixed(2),dot=(x,y,r,c)=>`<circle class="${c}" cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}"/>`,path=(d,c)=>`<path class="${c}" d="${d}"/>`;
+const PIC={
+ sph(s){ // two rays meet at the dot, in front of the pink retina, and land on it apart: that gap is the blur
+  const r=33.54,x=65.89,y=43,q=(r-2.75)/r,ex=-.785,ey=.62,f=q+1.5*s/(Math.abs(s)+12),dx=f-ex,a=dx*dx+ey*ey,b=2*(ex*dx-ey*ey),t=(-b+Math.sqrt(b*b-4*a*(ex*ex+ey*ey-q*q)))/(2*a),lx=ex+t*dx,ly=ey-t*ey,u=Math.max(35,Math.abs(Math.atan2(ly,lx))*180/Math.PI+4)*Math.PI/180,w=r*q;
+  return dot(x,y,r,'e')+path(`M${n2(x+w*Math.cos(u))} ${n2(y-w*Math.sin(u))}A${n2(w)} ${n2(w)} 0 0 1 ${n2(x+w*Math.cos(u))} ${n2(y+w*Math.sin(u))}`,'k')
+   +[-1,1].map(d=>path(`M0 ${n2(y+d*ey*r)}H${n2(x+ex*r)}L${n2(x+lx*r)} ${n2(y+d*ly*r)}`,'l')).join('')+dot(x+f*r,y,4.5,'o')},
+ cyl:()=>dot(69,43,34.4,'c')+dot(69,43,21.3,'i'),
+ bc(){const s=7.36,h=14.2*s/2,r=8.6*s,g=r-Math.sqrt(r*r-h*h),y=43+g/2; // a true arc: radius 8.6 mm, width 14.2 mm
+  return path(`M${n2(57-h)} ${n2(y)}H${n2(81+h)}`,'g')+path(`M69 ${n2(y-g+6)}V${n2(y-3)}`,'d')+path(`M${n2(69-h)} ${n2(y)}A${n2(r)} ${n2(r)} 0 0 1 ${n2(69+h)} ${n2(y)}`,'v')},
+ dia(){const s=68.8/15,r=14.2*s/2; // over an average iris, 11.8 mm
+  return dot(69,37,5.9*s,'f')+dot(69,37,2.36*s,'p')+dot(69,37,r,'c')+path(`M${n2(69-r)} 82H${n2(69+r)}M${n2(69-r)} 78v8M${n2(69+r)} 78v8`,'m')}};
+const SEEN={sph:'Light focuses in front of the back of the eye.',cyl:'The eye is drawn round.',bc:'The curve of the lens, seen from the side.',dia:'The lens over the eye, seen from the front.'};
+const figs=(k,R,L)=>(R==L?[['Both eyes',R]]:[['Right',R],['Left',L]]).map(([who,v])=>{const w=v=='–'?'none':v;
+ return`<figure><svg viewBox="0 0 138 86" role="img" aria-label="${who}, ${w}. ${SEEN[k]}">${PIC[k](parseFloat(v.replace('−','-')))}</svg><figcaption>${who} <b>${w}</b></figcaption></figure>`}).join('');
+const tabs=[...document.querySelectorAll('.rxcard [role=tab]')];
+const show=t=>{const k=t.dataset.k,[R,L]=[...t.querySelectorAll('b')].map(e=>e.textContent),p=$('rx-panel'),d=RX[k];
+ for(const x of tabs){x.setAttribute('aria-selected',x==t);x.tabIndex=x==t?0:-1}
+ p.setAttribute('aria-labelledby',t.id);p.classList.toggle('last',t==tabs[tabs.length-1]);
+ p.innerHTML=`<div class="pics">${figs(k,R,L)}</div><p class="key" aria-hidden="true">${d[2]}</p><p class="what"><b>${d[0]}</b> ${d[1]}</p>`};
+tabs.forEach((t,i)=>{t.onclick=()=>show(t);t.onkeydown=e=>{const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:-1}[e.key];if(j==null)return;e.preventDefault();const x=tabs.at(j%tabs.length);x.focus();show(x)}});
+show(tabs[0]);
 }
 }
