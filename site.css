@@ -155,7 +155,7 @@ html:not(.js) .needs-js{display:none}
 @media (prefers-color-scheme:dark){.rxcard{--dot:#FF9F45;--pink:#FF5C8A;box-shadow:none;background:var(--bg)}.rxcard{--card:#16232D}}
 @media (prefers-reduced-motion:no-preference){.js .rxcard .pics{animation:rx .2s ease-out}@keyframes rx{from{opacity:.2}}}
 .keep .wrap{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}.keep .phone{order:-1}
-.keep{border-top:1px solid var(--line)}
+.keep{background:var(--card);border-top:1px solid var(--line)}
 .keep dl{margin-top:28px;display:grid;gap:18px}.keep dt{font-weight:600;font-size:19px}.keep dd{color:var(--mut);max-width:52ch}
 
 /* privacy */
@@ -166,7 +166,7 @@ html:not(.js) .needs-js{display:none}
 .priv p{color:#C9D3D9;font-size:18px}.priv p+p{margin-top:16px}.priv a{color:#F7F5F1;font-weight:600}
 /* Supporter: the optional looks. Large eyes first. The square icons sit in a panel of their own,
    so nobody takes an eye for an icon. */
-.looks{border-bottom:1px solid var(--line)}
+.looks{border-top:1px solid var(--line)}
 .looks .wrap{padding:clamp(56px,7vw,110px) var(--gut);max-width:1320px;margin-inline:auto}
 .looks ul{list-style:none;display:grid}
 .looks .txt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px clamp(32px,6vw,96px);align-items:end;margin-bottom:clamp(36px,5vw,72px)}
